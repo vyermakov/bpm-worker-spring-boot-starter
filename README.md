@@ -191,6 +191,8 @@ public String handleLogic(@BpmVariable("type") String type)
 | `bpm.worker.worker-id` | `<app-name>-<hostname>` | Worker identifier (auto-detected) |
 | `bpm.worker.max-tasks` | `10` | Max tasks to fetch at once |
 | `bpm.worker.lock-duration` | `30000` | Task lock duration (ms) |
+| `bpm.worker.async-response-timeout` | `10000` | Long polling timeout in milliseconds: how long a fetch-and-lock request waits for available tasks before returning an empty response |
+| `bpm.worker.disable-backoff-strategy` | false | Disables the client-side backoff between fetch-and-lock requests (backoffStrategy is ignored); use together with asyncResponseTimeout to avoid overloading the engine |
 | `bpm.worker.auth.username` | - | Basic auth username |
 | `bpm.worker.auth.password` | - | Basic auth password |
 | `bpm.worker.auth.token` | - | Bearer token |

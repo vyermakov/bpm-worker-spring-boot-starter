@@ -49,6 +49,10 @@ public class ExternalTaskClientConfiguration {
                 .lockDuration(properties.getLockDuration())
                 .usePriority(properties.isUsePriority());
         
+        if (properties.isDisableBackoffStrategy()) {
+            builder.disableBackoffStrategy();
+        }
+        
         configureAuthentication(builder);
         
         JacksonJsonDataFormatConfigurator.setObjectMapper(objectMapper);

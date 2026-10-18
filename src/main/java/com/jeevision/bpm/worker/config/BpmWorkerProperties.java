@@ -1,12 +1,12 @@
 package com.jeevision.bpm.worker.config;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.beans.factory.annotation.Value;
-
-import lombok.Data;
-
 import java.net.InetAddress;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
 import jakarta.annotation.PostConstruct;
+import lombok.Data;
 
 /**
  * Configuration properties for BPM Worker.
@@ -22,6 +22,7 @@ public class BpmWorkerProperties {
     private String workerId;
     private int maxTasks = 10;
     private long asyncResponseTimeout = 10000;
+    private boolean disableBackoffStrategy = false;
     private long lockDuration = 30000;
     private boolean usePriority = true;
     private Authentication auth = new Authentication();
