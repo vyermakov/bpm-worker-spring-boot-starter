@@ -19,6 +19,7 @@ import com.jeevision.bpm.worker.config.BpmWorkerProperties;
 import com.jeevision.bpm.worker.model.WorkerMethod;
 
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -102,13 +103,9 @@ public class BpmTaskHandler implements ExternalTaskHandler {
         return convertValue(value, paramInfo.getType());
     }
 
+    @SneakyThrows
     private Object deserialize(String json, Class<?> targetType) {
-        try {
-            return objectMapper.readValue(json, targetType);
-        } catch (Exception e) {
-            log.warn("Could not deserialize value to type {}: {}", targetType, e.getMessage());
-            return null;
-        }
+        return objectMapper.readValue(json, targetType);
     }
     
     private Object convertValue(Object value, Class<?> targetType) {
