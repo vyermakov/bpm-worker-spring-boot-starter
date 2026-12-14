@@ -1,6 +1,7 @@
 package com.jeevision.bpm.worker.registry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
@@ -75,5 +76,46 @@ class BpmWorkerRegistryTest {
         // Verify variable name resolution
         WorkerMethod.ParameterInfo paramInfo = workerMethod.getParameters().get(0);
         assertEquals("resolved-var", paramInfo.getVariableName());
+    }
+
+    @Test
+    void duplicateTopicRegistrationFailsFast() {
+        // Given two different beans registering the same topic
+        class FirstWorker {
+            @BpmWorker("duplicate-topic")
+            public void handle() {
+            }
+        }
+        class SecondWorker {
+            @BpmWorker("duplicate-topic")
+            public void handle() {
+            }
+        }
+
+        registry.postProcessAfterInitialization(new FirstWorker(), "firstWorker");
+
+        // When / Then
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> registry.postProcessAfterInitialization(new SecondWorker(), "secondWorker"));
+        assertEquals("Duplicate BPM worker for topic 'duplicate-topic': FirstWorker.handle and SecondWorker.handle",
+                exception.getMessage());
+    }
+
+    @Test
+    void sameBeanProcessedTwiceIsNotADuplicate() {
+        // Given a single bean
+        class SingleWorker {
+            @BpmWorker("single-topic")
+            public void handle() {
+            }
+        }
+        SingleWorker worker = new SingleWorker();
+
+        // When the same bean is post-processed twice (e.g. proxying)
+        registry.postProcessAfterInitialization(worker, "singleWorker");
+        registry.postProcessAfterInitialization(worker, "singleWorker");
+
+        // Then
+        assertEquals("single-topic", registry.getWorkerMethod("single-topic").orElseThrow().getTopic());
     }
 }

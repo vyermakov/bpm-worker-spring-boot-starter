@@ -91,9 +91,22 @@ public class BpmWorkerRegistry implements BeanPostProcessor {
                 .topic(topic)
                 .throwsExceptionMappings(exceptionMappings)
                 .build();
-        
-        workerMethods.put(topic, workerMethod);
+
+        WorkerMethod previous = workerMethods.putIfAbsent(topic, workerMethod);
+        if (previous != null && !isSameWorker(previous, bean, method)) {
+            throw new IllegalStateException(
+                    "Duplicate BPM worker for topic '%s': %s.%s and %s.%s".formatted(
+                            topic,
+                            AopUtils.getTargetClass(previous.getBean()).getSimpleName(),
+                            previous.getMethod().getName(),
+                            AopUtils.getTargetClass(bean).getSimpleName(),
+                            method.getName()));
+        }
         log.debug("Registered BPM worker for topic '{}' -> {}.{}", topic, AopUtils.getTargetClass(bean).getSimpleName(), method.getName());
+    }
+
+    private boolean isSameWorker(WorkerMethod registered, Object bean, Method method) {
+        return registered.getBean() == bean && registered.getMethod().equals(method);
     }
     
     private String determineTopic(BpmWorker annotation) {
